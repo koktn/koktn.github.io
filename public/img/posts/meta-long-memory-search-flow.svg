@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 405" role="img" aria-labelledby="title desc">
+  <title id="title">Long Memory Searchの事前準備と配信時の処理</title>
+  <desc id="desc">事前に行動を週とデータ源でまとめ、量子化した埋め込みを索引に登録。配信時は広告と現在の関心から検索クエリを作り、索引で候補を探してMMRで選び、埋め込みをランキングモデルに渡す。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#52717e"/>
+    </marker>
+  </defs>
+  <rect width="560" height="405" rx="15" fill="#f6f9fb"/>
+  <rect x="18" y="16" width="524" height="121" rx="12" fill="#e5eff5"/>
+  <rect x="18" y="155" width="524" height="233" rx="12" fill="#e3f2ed"/>
+  <g fill="#fff" stroke="#abc0ca" stroke-width="1.5">
+    <rect x="35" y="67" width="310" height="51" rx="8"/>
+    <rect x="389" y="67" width="136" height="51" rx="8"/>
+    <rect x="35" y="204" width="310" height="51" rx="8"/>
+    <rect x="389" y="204" width="136" height="51" rx="8"/>
+    <rect x="389" y="312" width="136" height="51" rx="8"/>
+    <rect x="35" y="312" width="310" height="51" rx="8"/>
+  </g>
+  <g fill="none" stroke="#52717e" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M350 92H383"/>
+    <path d="M457 122V198" stroke-dasharray="5 4"/>
+    <path d="M350 229H383"/>
+    <path d="M457 260V306"/>
+    <path d="M383 337H351"/>
+  </g>
+  <g fill="#163440" font-family="sans-serif" font-size="22">
+    <text x="35" y="49" font-weight="bold">事前準備</text>
+    <text x="35" y="187" font-weight="bold">広告の配信時</text>
+    <g text-anchor="middle">
+      <text x="190" y="100">週・データ源ごとに要約</text>
+      <text x="457" y="100">ベクトル索引</text>
+      <text x="190" y="237">広告＋現在の関心 → クエリ</text>
+      <text x="457" y="237">近傍を検索</text>
+      <text x="457" y="345">MMRで選択</text>
+      <text x="190" y="345">ランキングモデルに渡す</text>
+    </g>
+  </g>
+</svg>
