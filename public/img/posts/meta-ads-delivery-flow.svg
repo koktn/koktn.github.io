@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 460" role="img" aria-labelledby="title desc">
+  <title id="title">Facebookフィードで広告を選ぶ流れ</title>
+  <desc id="desc">フィードの広告リクエストを受け、Andromedaが広告索引から候補を選ぶ。広告候補は多段ランキングを通り、Long Memory Searchはランキングに関連履歴を渡す。オークションで勝った広告を表示する。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#52717e"/>
+    </marker>
+  </defs>
+  <rect width="480" height="460" rx="14" fill="#f6f9fb"/>
+  <g fill="#fff" stroke="#abc0ca" stroke-width="1.5">
+    <rect x="20" y="18" width="262" height="62" rx="8"/>
+    <rect x="20" y="108" width="262" height="62" rx="8"/>
+    <rect x="20" y="198" width="262" height="62" rx="8"/>
+    <rect x="20" y="288" width="262" height="62" rx="8"/>
+    <rect x="20" y="378" width="262" height="62" rx="8"/>
+  </g>
+  <rect x="318" y="108" width="144" height="62" rx="8" fill="#e5eff5" stroke="#abc0ca" stroke-width="1.5"/>
+  <rect x="318" y="198" width="144" height="62" rx="8" fill="#e3f2ed" stroke="#a2bfb3" stroke-width="1.5"/>
+  <g fill="none" stroke="#52717e" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M151 81V103"/>
+    <path d="M151 171V193"/>
+    <path d="M151 261V283"/>
+    <path d="M151 351V373"/>
+    <path d="M315 139H287"/>
+    <path d="M285 220H313"/>
+    <path d="M315 239H287"/>
+  </g>
+  <g text-anchor="middle" fill="#163440" font-family="sans-serif">
+    <g font-size="20" font-weight="bold">
+      <text x="151" y="44">フィードの広告リクエスト</text>
+      <text x="151" y="134">Andromedaで候補検索</text>
+      <text x="151" y="224">多段ランキング</text>
+      <text x="151" y="314">広告オークション</text>
+      <text x="151" y="404">フィードに広告を表示</text>
+      <text x="390" y="134">広告索引</text>
+    </g>
+    <text x="390" y="217" font-size="16" font-weight="bold">Long Memory</text>
+    <text x="390" y="233" font-size="16" font-weight="bold">Search</text>
+    <g font-size="16" fill="#335360">
+      <text x="151" y="65">ユーザー特徴・掲載面</text>
+      <text x="151" y="155">上位の広告 数千件規模※</text>
+      <text x="151" y="245">候補を絞り、行動率を予測</text>
+      <text x="151" y="335">入札額・推定行動率・品質</text>
+      <text x="151" y="425">勝った広告 1件／広告枠</text>
+      <text x="390" y="155">数千万件規模※</text>
+      <text x="390" y="251">関連履歴を返す</text>
+    </g>
+  </g>
+</svg>

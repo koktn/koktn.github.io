@@ -1,7 +1,8 @@
 ---
 title: Metaの広告推薦は、長い行動履歴からどの記憶を選ぶのか
-description: 広告ごとに過去の行動を検索するMeta Long Memory Searchの仕組みを、登山用品の例で解説します。週ごとの履歴を索引にする手順、MMRで候補を選ぶ計算、推論と学習での使い分けを図表で追います。
+description: Andromedaの候補検索からランキング、オークションまでを図でたどります。Meta Long Memory Searchが過去の行動を探し、MMRで履歴を選ぶ仕組みを冬山用品の例で解説します。
 publishedAt: 2026-12-07
+updatedAt: 2026-12-08
 category: AI
 tags:
   - Recommendation System
@@ -12,17 +13,42 @@ draft: false
 
 > この記事の構成と本文は、OpenAIのコーディングエージェント「Codex」が作成しました。
 
-冬山用のジャケットを薦めるとき、昨日見た靴と、数か月前に比較した防寒着のどちらが参考になるでしょうか。直近の行動だけを使う推薦モデルには、そもそも後者を選ぶ機会がありません。Metaが2026年12月4日に公表した **Long Memory Search** は、広告を評価するたびに、その人の過去の行動から今回の判断に使う履歴を検索する仕組みです。[Meta Engineeringの原文](https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/)
+冬山用のジャケットを薦めるとき、昨日見た靴と、数か月前に比較した防寒着のどちらが参考になるでしょうか。直近の行動だけを使う推薦モデルには、そもそも後者を選ぶ機会がありません。Metaが2026年12月4日に公表した **Long Memory Search** は、候補広告を評価するときに、その判断に役立つ過去の行動を検索する仕組みです。[Meta Engineeringの原文](https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/)
 
-## 広告リクエストを検索クエリにする
+## フィードを開いてから広告が表示されるまで
+
+Facebookフィードで広告を出せる機会が生じると、広告配信のリクエストが発生します。たとえば冬山用ジャケットの広告は、今回の配信条件に合い、**Andromeda** の候補検索で上位に入ると、ランキングに進みます。ランキングでは、広告を見た人がクリックや購入などの行動を取る確率を予測します。**Long Memory Search** を使う場合は、候補広告の評価に役立つ履歴を追加の特徴量として渡します。広告オークションでは、推定行動率に加えて入札額と広告品質を考慮し、表示する広告を決めます。[MetaのAndromeda解説](https://engineering.fb.com/2026/10/28/ml-applications/meta-andromeda-next-gen-ads-retrieval-gpu-co-design/) · [Metaの広告オークション解説](https://te-in.facebook.com/business/news/how-metas-ads-system-matches-your-ad-to-the-right-person)
+
+<figure class="article-figure" style="max-width: 560px; margin-inline: auto">
+  <img src="/img/posts/meta-ads-delivery-flow.svg" width="480" height="460" alt="広告リクエストを受けてAndromedaが広告索引から候補を選ぶ。多段ランキングではLong Memory Searchから関連履歴を受け取り、行動率を予測する。オークションで勝った広告を1枠に表示する。" decoding="async">
+  <figcaption>図1　1枠に表示する広告を選ぶ流れ。※ 数千万件から数千件への絞り込みは、2024年のMetaの公表例。</figcaption>
+</figure>
+
+| 段階 | 受け取る情報 → 渡す情報 | 件数の規模 |
+| --- | --- | --- |
+| リクエスト | ユーザーの特徴と、配信条件を照合するためのクエリをAndromedaへ渡す | 広告リクエスト1件を例示 |
+| Andromeda | ユーザー特徴と照合用クエリを受け取り、広告主の配信条件を索引で照合する。配信可能な広告を採点し、上位の広告を渡す | 広告の検索対象は数千万件、出力は数千件規模（2024年の公表例） |
+| 多段ランキング | 候補広告とユーザー・文脈の特徴を受け取り、段階ごとに上位を残す。候補広告と推定行動率がオークションで使われる | 通過件数はリクエストごとに変動 |
+| Long Memory Search | 候補広告、ユーザー、文脈の特徴から履歴検索のクエリを作り、関連履歴の埋め込みをランキングへ返す | 少数の履歴を選択。取得件数は非公開 |
+| オークションと表示 | 候補広告ごとの入札額、推定行動率、広告品質を評価し、勝った広告を表示する | 最終候補数は非公開。表示は1枠につき1件 |
+
+2024年に公表された件数は候補検索の規模を示す例です。2026年の資料では、各ランキング段階に送る件数はリクエストや計算資源の状況に応じて調整されます。Long Memory Searchをどの段で何件の広告に使うかも、公開資料では示されていません。[2024年の候補検索規模](https://engineering.fb.com/2024/12/02/production-engineering/meta-andromeda-advantage-automation-next-gen-personalized-ads-retrieval-engine/) · [2026年の件数調整](https://engineering.fb.com/2026/11/11/ml-applications/intelligent-delivery-serve-better-ads/)
+
+### 配信時に数百ミリ秒で進む処理
+
+リクエストが来てから広告候補を選び、評価して表示を決めます。Metaは、フィードで広告リクエストが発生すると、その後の数百ミリ秒で配信に必要な判断が進むと説明しています。広告の照合に使う索引と、過去の行動をまとめた索引は、配信に先立って準備します。広告索引は広告の作成・変更・終了に合わせて更新されます。前の冬の防寒着探しを表す埋め込みは準備しておき、今回のジャケット広告の評価に使うかを配信時に決めます。[Metaの配信システム解説](https://engineering.fb.com/2026/11/11/ml-applications/intelligent-delivery-serve-better-ads/) · [Andromedaの索引更新](https://engineering.fb.com/2026/10/28/ml-applications/meta-andromeda-next-gen-ads-retrieval-gpu-co-design/) · [Long Memory Searchの事前準備](https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/)
+
+<div id="広告リクエストを検索クエリにする" style="scroll-margin-top: 100px"></div>
+
+## 候補広告の情報から履歴検索のクエリを作る
 
 直近N件や直近N日を使う方式を、MetaはLastNと呼んでいます。件数で区切ると、頻繁にサービスを使う人ほど、同じN件でも短い期間しか振り返れません。期間で区切れば、季節ごとに繰り返す関心が境界の外に落ちます。窓を広げると古い行動にも届きますが、そのぶん保存し、転送し、モデルに読ませる量も増えます。
 
-Long Memory Searchは、検索拡張生成（RAG）の考え方を広告ランキングに応用しています。文書を検索するRAGでは、質問を手がかりに関連する文章を取り出します。ここで文書に当たるのは、過去の行動をまとめた記録です。検索クエリには、ユーザーの現在の関心や候補広告の情報が入ります。
+Long Memory Searchは、検索拡張生成（RAG）の考え方を広告ランキングに応用しています。文書を検索するRAGでは、質問を手がかりに関連する文章を取り出します。ここで文書に当たるのは、過去の行動をまとめた記録です。検索クエリには、ユーザーの現在の関心や候補広告の情報が入ります。人が読める言葉に置き換えると、冬山用ジャケットなら「冬山や防寒着に関係する行動を探す」、ランニングシューズなら「ランニングや靴に関係する行動を探す」にあたります。同じ人でも、評価する広告によって参照する履歴は変わり得ます。
 
 <figure class="article-figure">
   <img src="/img/posts/meta-long-memory-search-flow.svg" width="560" height="405" alt="事前に行動を週とデータ源でまとめて索引に登録する。配信時は広告と現在の関心からクエリを作り、索引から検索した候補をMMRで絞り、ランキングモデルに渡す。" loading="lazy" decoding="async">
-  <figcaption>図1　事前準備で作った索引を、広告の配信時に参照する。Metaの原文の図2とインフラの説明をもとに作図。</figcaption>
+  <figcaption>図2　事前準備で作った索引を、広告の配信時に参照する。Metaの原文にある検索の構成図とインフラの説明をもとに作図。</figcaption>
 </figure>
 
 ## 履歴を週ごとにまとめて検索する
